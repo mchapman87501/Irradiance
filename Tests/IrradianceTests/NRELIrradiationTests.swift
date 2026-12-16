@@ -8,7 +8,6 @@ import XCTest
 // closely.  I believe differences are due to slight differences in
 // calculated sun angles resulting from the use of different angle
 // calculation algorithms, from the 2008 paper.
-// See Tests/ActualVsExpectedResults.numbers
 
 struct Expected {
     static let wvl = [

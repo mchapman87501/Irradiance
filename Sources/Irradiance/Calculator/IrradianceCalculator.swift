@@ -8,8 +8,8 @@ import SolarPos
 // SERI/TR-215-2436, "Simple Solar Spectral Model for Direct and
 // Diffuse Irradiance on Horizontal and Tilted Planes at the Earth's Surface
 // for Cloudless Atmospheres", by R. Bird & C. Riordan
-// https://rredc.nrel.gov/solar/pubs/spectral/model/spectral_model_index.html
-// https://www.nrel.gov/docs/legosti/old/2436.pdf
+// https://www.nlr.gov/grid/solar-resource/spectral
+// https://www.nlr.gov/docs/legosti/old/2436.pdf
 
 internal struct IrradianceCalculator {
     typealias Units = IrradianceResultUnits
