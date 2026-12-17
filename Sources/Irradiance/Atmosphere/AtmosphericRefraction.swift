@@ -11,7 +11,7 @@ internal struct AtmosphericRefraction {
     let cosZen: Double  // cos(zenRef) -- not sure why we need this...
 
     init(
-        elevationETR: Double,
+        elevationETR: Double,  // Solar elevation angle, extraterrestrial (top-of-atmosphere)
         pressure: Double = DefaultConst.pressure,
         temperature: Double = DefaultConst.temperature) {
         let refcor = AtmosphericRefraction.getRefractionCorrection(
@@ -27,7 +27,7 @@ internal struct AtmosphericRefraction {
         cosZen = cos(rads(zenRef))
     }
 
-    public static func getRefractionCorrection(
+    private static func getRefractionCorrection(
         elevationETR: Double, pressure: Double, temperature: Double) -> Double {
         // If the sun is near zenith, the algorithm bombs; refraction near 0
         guard elevationETR <= 85.0 else { return 0.0 }

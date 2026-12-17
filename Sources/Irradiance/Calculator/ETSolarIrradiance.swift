@@ -5,14 +5,14 @@ internal struct ETSolarIrradiance {
 
     /**
      * - parameters:
-     *    - cosZen: 
-     *    - r: distance from earth to sun, (units?)
+     *    - cosZen: Cosine of refraction corrected solar zenith angle
+     *    - erv: distance from earth to sun, Astronomical Units (AU)
      *    - solarConstant: solar energy per unit area, W / m^2
      */
-    init(cosZen: Double, r earthRadiusVector: Double,
+    init(cosZen: Double, erv: Double,
          solarConstant: Double = DefaultConst.solarConstant) {
         if cosZen > 0.0 {
-            let etrn = solarConstant * earthRadiusVector
+            let etrn = solarConstant * erv
             etrNormal = etrn
             etr = etrn * cosZen
         } else {

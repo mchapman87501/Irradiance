@@ -1,8 +1,9 @@
-import XCTest
+import Testing
+
 @testable import SolarPos
 @testable import Irradiance
 
-class AppendixA5Tests: XCTestCase {
+struct AppendixA5Tests {
     typealias HPC = HelioPositionCalc
     typealias EPTRec = HPC.EPTRec
 
@@ -26,28 +27,20 @@ class AppendixA5Tests: XCTestCase {
         return try getJulian().jme
     }
 
-    func testJulian() throws {
+    @Test func julian() throws {
         let julian = try getJulian()
-        XCTAssertEqual(julian.julianDay, 2452930.312847, accuracy: 1.0e-6)
-        XCTAssertEqual(julian.jce, 0.037928, accuracy: 1.0e-6)
-    }
-
-    private func eq(
-        _ actual: Double, _ expected: Double, epsilon: Double = 1.0e-5, _ msg: String?) {
-        let nonZero = abs(expected) >= 1.0e-6
-        let fractError = (nonZero ? (abs((actual - expected) / expected)) : abs(actual - expected))
-        let msg = msg ?? ""
-        XCTAssertTrue(fractError <= epsilon, "\(msg): expected \(expected), actual \(actual), error \(fractError)")
+        #expect(approx(julian.julianDay, 2452930.312847))
+        #expect(approx(julian.jce, 0.037928))
     }
 
     private func assertArrayEq(actual: [Double], expected: [Double], msg: String) {
-        XCTAssertEqual(actual.count, expected.count, "\(msg)Length")
+        #expect(actual.count == expected.count, "\(msg)Length")
         let maxFractErr = 1.0e-6
         let closeEnough = zip(actual, expected).map {
             return abs(($0 - $1) / $1) <= maxFractErr
         }
         let allPassed = closeEnough.allSatisfy { $0 }
-        XCTAssertTrue(allPassed, msg)
+        #expect(allPassed, "\(msg)")
     }
 
     private func getLValues(jme: Double, paramSets: [[EPTRec]]) -> [Double] {
@@ -60,7 +53,7 @@ class AppendixA5Tests: XCTestCase {
         assertArrayEq(actual: actual, expected: expected, msg: msg)
     }
 
-    func testLTerms() throws {
+    @Test func lTerms() throws {
         assertLValuesEq(
             jme: try getJME(),
             paramSets: [HPC.l0, HPC.l1, HPC.l2, HPC.l3, HPC.l4, HPC.l5],
@@ -70,7 +63,7 @@ class AppendixA5Tests: XCTestCase {
         )
     }
 
-    func testBTerms() throws {
+    @Test func bTerms() throws {
         assertLValuesEq(
             jme: try getJME(),
             paramSets: [HPC.b0, HPC.b1],
@@ -79,7 +72,7 @@ class AppendixA5Tests: XCTestCase {
         )
     }
 
-    func testRTerms() throws {
+    @Test func rTerms() throws {
         assertLValuesEq(
             jme: try getJME(),
             paramSets: [HPC.r0, HPC.r1, HPC.r2, HPC.r3, HPC.r4],
@@ -89,42 +82,42 @@ class AppendixA5Tests: XCTestCase {
         )
     }
 
-    func testLongitude() throws {
+    @Test func longitude() throws {
         let actual = HPC.longitude(jme: try getJME())
-        XCTAssertEqual(actual, 24.0182616917, accuracy: 1.0e-5, "Longitude")
+        #expect(approx(actual, 24.0182616917))
     }
 
-    func testLatitude() throws {
+    @Test func latitude() throws {
         let actual = HPC.latitude(jme: try getJME())
-        XCTAssertEqual(actual, -0.0001011219, accuracy: 1.0e-6, "Latitude")
+        #expect(approx(actual, -0.0001011219))
     }
 
-    func testEarthRadiusVector() throws {
+    @Test func earthRadiusVector() throws {
         let actual = HPC.earthRadiusVector(jme: try getJME())
-        XCTAssertEqual(actual, 0.9965422974, accuracy: 1.0e-6, "Earth Radius Vector")
+        #expect(approx(actual, 0.9965422974))
     }
 
-    func testNutations() throws {
+    @Test func nutations() throws {
         let julian = try getJulian()
 
-        XCTAssertEqual(TableA_4_3.coeffs.count, 63)
+        #expect(TableA_4_3.coeffs.count == 63)
         let nutation = Nutations(jce: julian.jce)
         let eNutationInLongitude = -0.00399840
-        eq(nutation.longitude, eNutationInLongitude, "Nutation in longitude")
+        #expect(approx(nutation.longitude, eNutationInLongitude))
         let eNutationInObliquity = 0.00166657
-        eq(nutation.obliquity, eNutationInObliquity, "Nutation in obliquity")
+        #expect(approx(nutation.obliquity, eNutationInObliquity))
     }
 
-    func testTrueObliquity() throws {
+    @Test func trueObliquity() throws {
         let julian = try getJulian()
         let nutations = Nutations(jce: julian.jce)
         let obliq = ObliquityOfEcliptic(jme: julian.jme, nutations: nutations)
         let eTrueObliq = 23.440465
-        eq(obliq.trueObliq, eTrueObliq, "True Obliquity")
+        #expect(approx(obliq.trueObliq, eTrueObliq))
 
     }
 
-    func testIrradianceConditions() throws {
+    @Test func irradianceConditions() throws {
         // Again, all expected values are from Solar Position Algorithm For Solar Radiation Applications,
         // NREL 2008, Appendix A.5.
         let timespec = getTimeSpec()
@@ -139,50 +132,40 @@ class AppendixA5Tests: XCTestCase {
         )
 
         let eGeoLon = 204.0182616917
-        eq(info.geoPos.longitude, eGeoLon, "Geo Lon")
+        #expect(approx(info.geoPos.longitude, eGeoLon))
         let eGeoLat = 0.0001011219
-        eq(info.geoPos.latitude, eGeoLat, "Geo Lat")
+        #expect(approx(info.geoPos.latitude, eGeoLat))
 
         let eApparentSunLon = 204.0085519281
 
-        eq(info.apparentSunLon, eApparentSunLon, "Apparent Sun Longitude")
+        #expect(approx(info.apparentSunLon, eApparentSunLon))
 
         let eGeoSunRightAscension = 202.22741
-        eq(info.geoSunAngles.rightAscension, eGeoSunRightAscension, "Geocentric Sun Right Ascension")
+        #expect(approx(info.geoSunAngles.rightAscension, eGeoSunRightAscension))
         let eGeoSunDeclination = -9.31434
-        eq(info.geoSunAngles.declination, eGeoSunDeclination, "Geocentric Sun Declination")
+        #expect(approx(info.geoSunAngles.declination, eGeoSunDeclination))
 
         let eObserverLocalHourAngle = 11.105900
-        eq(info.topoAngles.observerLocalHourAngle, eObserverLocalHourAngle, "Observer Local Hour Angle")
+        #expect(approx(info.topoAngles.observerLocalHourAngle, eObserverLocalHourAngle))
 
         let eTopoLocalHourAngle = 11.10629
-        eq(info.topoAngles.localHourAngle, eTopoLocalHourAngle, "Topocentric Local Hour Angle")
+        #expect(approx(info.topoAngles.localHourAngle, eTopoLocalHourAngle))
 
         let eTopoSunRightAscension = 202.22704
-        eq(info.topoAngles.rightAscension, eTopoSunRightAscension, "Topocentric Sun Right Ascension")
+        #expect(approx(info.topoAngles.rightAscension, eTopoSunRightAscension))
 
         let eTopoSunDeclination = -9.316179
-        eq(info.topoAngles.declination, eTopoSunDeclination, "Topocentric Sun Declination")
+        #expect(approx(info.topoAngles.declination, eTopoSunDeclination))
 
         let eTopoZenithAngle = 50.11162
-        eq(info.topoAngles.zenithAngle, eTopoZenithAngle, "Topocentric Zenith Angle")
+        #expect(approx(info.topoAngles.zenithAngle, eTopoZenithAngle))
 
         let eTopoAzimuthAngle = 194.34024
-        eq(info.topoAngles.azimuthAngle, eTopoAzimuthAngle, "Topocentric Azimuth Angle")
+        #expect(approx(info.topoAngles.azimuthAngle, eTopoAzimuthAngle))
 
         let eIncidenceAngle = 25.18700
-        eq(info.incidenceAngle, eIncidenceAngle, "Incidence Angle")
+        #expect(approx(info.incidenceAngle, eIncidenceAngle))
 
         // TBD Sun's mean longitude, equation of time, transit, sunrise, sunset
     }
-
-    static var allTests = [
-        ("testLTerms", testLTerms),
-        ("testBTerms", testBTerms),
-        ("testRTerms", testRTerms),
-        ("testLongitude", testLongitude),
-        ("testLatitude", testLatitude),
-        ("testNutations", testNutations),
-        ("testEarthRadiusVector", testEarthRadiusVector)
-    ]
 }

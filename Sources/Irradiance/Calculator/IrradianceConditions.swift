@@ -43,7 +43,7 @@ internal struct IrradianceConditions {
             geocentricLatitude: geoPos.latitude)
         let topoAngles = TopocentricAngles(
             apparentSiderealTime: ast,
-            observerLocation: location, geoSunAngles: geoSunAngles, r: helioPos.radius,
+            observerLocation: location, geoSunAngles: geoSunAngles, earthRadiusVector: helioPos.radius,
             temperature: temperature, pressure: pressure)
         // Is this redundant wrt ETRTilt?
         let incidenceAngle = topoAngles.getSurfaceIncidenceAngle(panel: orientation)
@@ -75,7 +75,7 @@ internal struct IrradianceConditions {
         let airmass = AirMass(zenRef: refract.zenRef, pressure: pressure)
         // let prime = KTPrimeFactors(airmass: airmass.airmass)
         let irradiance = ETSolarIrradiance(
-            cosZen: refract.cosZen, r: helioPos.radius)
+            cosZen: refract.cosZen, erv: helioPos.radius)
         let etrTilt = ETRTilt(
             solarAzimuth: topoAngles.azimuthAngle,
             orientation: orientation, refract: refract,

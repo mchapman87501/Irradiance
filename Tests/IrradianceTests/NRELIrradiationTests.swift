@@ -1,5 +1,7 @@
 import Foundation
-import XCTest
+
+import Testing
+
 @testable import SolarPos
 @testable import Irradiance
 
@@ -107,23 +109,20 @@ struct Expected {
     ]
 }
 
-class NRELIrradiationTests: XCTestCase {
+struct NRELIrradiationTests {
     // Mimic some pieces of the original C spectest.c.
-    private func eq(_ actual: Double, _ expected: Double, _ failureMsg: String) -> Bool {
-        let absErr = abs(actual - expected)
-        let fractErr = (expected > 1.0e-9) ? absErr / abs(expected) : absErr
-        let maxFractErr = 1.0e-3
-        let result = (fractErr <= maxFractErr)
+    private func eq(_ actual: Double, _ expected: Double, epsilon: Double = 1.0e-3, msg: String) -> Bool {
+        let result = approx(actual, expected, epsilon: epsilon)
         if !result {
             let stderr = FileHandle.standardError
-            if let data = "\(failureMsg): \(actual) != \(expected)\n".data(using: .utf8) {
+            if let data = "\(msg): \(actual) != \(expected)\n".data(using: .utf8) {
                 stderr.write(data)
             }
         }
         return result
     }
 
-    func testIrradiance() throws {
+    @Test func irradiance() throws {
         let tspec = TimeSpec(
             year: 1999, month: 7, day: 22,
             hour: 9, minute: 45, second: 37, gmtOffset: -5)
@@ -147,25 +146,25 @@ class NRELIrradiationTests: XCTestCase {
         var success = true
         for j in 0 ..< Expected.wvl.count {
             let act = irradiance.spectra[i]
-            success = eq(act.wvl, Expected.wvl[j], "Wvl[\(i)]") && success
-            success = eq(act.etr, Expected.etr[j], "ETR[\(i)]") && success
-            success = eq(act.global, Expected.global[j], "Global[\(i)]") && success
-            success = eq(act.direct, Expected.direct[j], "Direct[\(i)]") && success
-            success = eq(act.diffuse, Expected.diffuse[j], "Diffuse[\(i)]") && success
+            success = eq(act.wvl, Expected.wvl[j], msg: "Wvl[\(i)]") && success
+            success = eq(act.etr, Expected.etr[j], msg: "ETR[\(i)]") && success
+            success = eq(act.global, Expected.global[j], msg: "Global[\(i)]") && success
+            success = eq(act.direct, Expected.direct[j], msg: "Direct[\(i)]") && success
+            success = eq(act.diffuse, Expected.diffuse[j], msg: "Diffuse[\(i)]") && success
 
             i += istride
         }
-        XCTAssertTrue(success)
+        #expect(success)
     }
 
     // This is derived from NREL's stest00.  It should perhaps be moved to
     // a separate module?
-    func testSTest00() throws {
+    @Test func sTest00() throws {
         let ts = TimeSpec(year: 1999, month: 7, day: 22,
                           hour: 9, minute: 45, second: 37, gmtOffset: -5)
         let julian = try JulianDay(timespec: ts)
         let daynum = try julian.getDayNum()
-        XCTAssertEqual(daynum, 203)
+        #expect(daynum == 203)
 
         let latitude = 33.65
         let location = Location(lat: 33.65, lon: -84.43)
@@ -178,22 +177,17 @@ class NRELIrradiationTests: XCTestCase {
             temperature: temperature, pressure: pressure
         )
 
-        XCTAssertEqual(info.topoAngles.localHourAngle, -44.635081,
-                       accuracy: 1.0e-6, "Local hour angle")
+        #expect(approx(info.topoAngles.localHourAngle, -44.635081,
+                       epsilon: 1.0e-6))
 
-        XCTAssertEqual(info.zenETR.elev, 48.392867,
-                       accuracy: 1.0e-6, "elevation ETR")
-        XCTAssertEqual(info.refract.zenRef, 41.593718,
-                       accuracy: 1.0e-6, "Refracted Zenith")
+        #expect(approx(info.zenETR.elev, 48.392867,
+                       epsilon: 1.0e-6))
+        #expect(approx(info.refract.zenRef, 41.593718,
+                       epsilon: 1.0e-6))
 
-        XCTAssertEqual(info.airmass.airmass, 1.335827,
-                       accuracy: 1.0e-6, "Airmass")
-        XCTAssertEqual(info.airmass.pressure, 1.326596,
-                       accuracy: 1.0e-6, "Air pressure")
+        #expect(approx(info.airmass.airmass, 1.335827,
+                       epsilon: 1.0e-6))
+        #expect(approx(info.airmass.pressure, 1.326596,
+                       epsilon: 1.0e-6))
     }
-
-    static var allTests = [
-        ("testIrradiance", testIrradiance),
-        ("testSTest00", testSTest00)
-    ]
 }
